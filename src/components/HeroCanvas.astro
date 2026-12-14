@@ -1,0 +1,156 @@
+<canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
+
+<style>
+	.hero-canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		animation: canvas-in 1.6s 0.2s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+	}
+	@keyframes canvas-in {
+		from {
+			opacity: 0;
+			transform: scale(0.9);
+		}
+	}
+	/* fallback when WebGL is missing: a soft CSS blob */
+	:global(.no-gl) .hero-canvas {
+		background: radial-gradient(circle at 70% 45%, #ff5b2e 0 14rem, transparent 14.1rem);
+		filter: blur(2px);
+	}
+</style>
+
+<script>
+	// Raymarched metaballs in a fragment shader: real 3D, no library.
+	// ponytail: 64 march steps at ~0.6x resolution; raise both if a fast GPU is guaranteed.
+	const frag = `
+precision highp float;
+uniform vec2 r; uniform float t; uniform vec2 m; uniform vec2 o; uniform float s; uniform float zc;
+float smin(float a, float b, float k){ float h = clamp(.5 + .5*(b - a)/k, 0., 1.); return mix(b, a, h) - k*h*(1. - h); }
+float map(vec3 p){
+  float d = length(p - vec3(m, .3)) - .42;
+  float spread = 1. + s*1.6;
+  for (int i = 0; i < 5; i++){
+    float f = float(i);
+    vec3 c = vec3(o, 0.) + vec3(sin(t*.37 + f*1.7)*.85, cos(t*.29 + f*2.3)*.6, sin(t*.23 + f)*.5) * spread;
+    d = smin(d, length(p - c) - (.34 + .11*sin(f*3.1 + t*.5)), .55);
+  }
+  return d;
+}
+vec3 nrm(vec3 p){ vec2 e = vec2(.002, 0.);
+  return normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx))); }
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5*r) / r.y;
+  vec3 ro = vec3(0., 0., zc), rd = normalize(vec3(uv, -1.6));
+  float z = 0., d = 1., md = 9.;
+  for (int i = 0; i < 64; i++){ d = map(ro + rd*z); md = min(md, d); if (d < .001 || z > zc + 4.) break; z += d; }
+  if (d > .01){ float a = smoothstep(.035, 0., md) * .5; gl_FragColor = vec4(vec3(1., .36, .18)*a, a); return; }
+  vec3 p = ro + rd*z, n = nrm(p), l = normalize(vec3(-.6, .8, .7));
+  float dif = max(dot(n, l), 0.);
+  float spe = pow(max(dot(reflect(-l, n), -rd), 0.), 48.);
+  float fre = pow(1. - max(dot(n, -rd), 0.), 3.);
+  vec3 base = vec3(1., .36, .18);
+  vec3 col = base*(.32 + .78*dif);
+  col = mix(col, vec3(.07, .066, .06), smoothstep(.1, .95, -n.y)*.6);
+  col += vec3(.18, .29, 1.)*max(n.x, 0.)*fre*.9;
+  col += vec3(1., .9, .75)*fre*.35 + spe*.9;
+  gl_FragColor = vec4(col, 1.);
+}`;
+	const vert = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
+
+	let ac: AbortController | undefined;
+
+	function init() {
+		ac?.abort();
+		const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+		if (!canvas) return;
+		const hero = canvas.parentElement!;
+		const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+		const fail = () => hero.classList.add('no-gl');
+		if (!gl) return fail();
+
+		const sh = (type: number, src: string) => {
+			const s = gl.createShader(type)!;
+			gl.shaderSource(s, src);
+			gl.compileShader(s);
+			return s;
+		};
+		const prog = gl.createProgram()!;
+		gl.attachShader(prog, sh(gl.VERTEX_SHADER, vert));
+		gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
+		gl.bindAttribLocation(prog, 0, 'p');
+		gl.linkProgram(prog);
+		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail();
+		gl.useProgram(prog);
+		gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+		gl.enableVertexAttribArray(0);
+		gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+		const u = (n: string) => gl.getUniformLocation(prog, n);
+		const [uR, uT, uM, uO, uS, uZ] = ['r', 't', 'm', 'o', 's', 'zc'].map(u);
+
+		const ctl = new AbortController();
+		ac = ctl;
+		const { signal } = ctl;
+		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let w = 1, h = 1, visible = true;
+		const target = { x: 0, y: 0 };
+		const mouse = { x: 0, y: 0 };
+
+		const resize = () => {
+			const k = Math.min(devicePixelRatio, 1.5) * 0.6;
+			w = canvas.width = Math.max(1, Math.round(canvas.clientWidth * k));
+			h = canvas.height = Math.max(1, Math.round(canvas.clientHeight * k));
+			gl.viewport(0, 0, w, h);
+			if (calm) draw(12);
+		};
+		const ro = new ResizeObserver(resize);
+		ro.observe(canvas);
+		signal.addEventListener('abort', () => ro.disconnect());
+
+		const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+		io.observe(canvas);
+		signal.addEventListener('abort', () => io.disconnect());
+
+		addEventListener(
+			'pointermove',
+			(e) => {
+				const rect = canvas.getBoundingClientRect();
+				target.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+				target.y = 1 - ((e.clientY - rect.top) / rect.height) * 2;
+			},
+			{ signal },
+		);
+
+		function draw(time: number) {
+			const wide = w / h > 1.1;
+			const zc = wide ? 4 : 6.5; // pull the camera back on tall screens so blobs stay small
+			const halfH = zc * 0.3125;
+			const halfW = halfH * (w / h);
+			const scroll = Math.min(Math.max(scrollY / hero.offsetHeight, 0), 1);
+			mouse.x += (target.x - mouse.x) * 0.06;
+			mouse.y += (target.y - mouse.y) * 0.06;
+			gl!.uniform2f(uR, w, h);
+			gl!.uniform1f(uT, time);
+			gl!.uniform1f(uZ, zc);
+			gl!.uniform2f(uM, mouse.x * halfW, mouse.y * halfH);
+			gl!.uniform2f(uO, wide ? halfW * 0.4 : halfW * 0.3, wide ? 0.1 : halfH * 0.5);
+			gl!.uniform1f(uS, scroll);
+			gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+		}
+
+		resize();
+		if (calm) return;
+		const loop = (now: number) => {
+			if (signal.aborted) return;
+			if (!canvas.isConnected) return ctl.abort();
+			if (visible && !document.hidden) draw(now / 1000);
+			requestAnimationFrame(loop);
+		};
+		requestAnimationFrame(loop);
+	}
+
+	document.addEventListener('astro:page-load', init);
+</script>

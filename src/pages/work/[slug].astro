@@ -1,0 +1,209 @@
+---
+import Base from '../../layouts/Base.astro';
+import { products } from '../../data';
+
+export function getStaticPaths() {
+	return products.map((p, i) => ({
+		params: { slug: p.slug },
+		props: { p, i, next: products[(i + 1) % products.length] },
+	}));
+}
+const { p, i, next } = Astro.props;
+const host = p.url.replace(/^https:\/\/(www\.)?/, '');
+---
+
+<Base title={`${p.name} · Case study`} description={p.blurb}>
+	<article style={`--tone:${p.tone}`}>
+		<header class="cs-head">
+			<a class="mono back" href="/work"><span aria-hidden="true">←</span> All work</a>
+			<p class="mono muted">{String(i + 1).padStart(2, '0')} / {p.kind}</p>
+			<h1 transition:name={`title-${p.slug}`}>{p.name}</h1>
+		</header>
+
+		<div class="cs-art" transition:name={`art-${p.slug}`}>
+			<div class="orb" aria-hidden="true"></div>
+			<p class="cs-lede">{p.blurb}</p>
+			<a class="btn light" href={p.url} target="_blank" rel="noopener" data-magnetic>
+				Visit {host} <span class="arr">→</span>
+			</a>
+		</div>
+
+		<section class="section">
+			<div class="section-head">
+				<h2>What I built.</h2>
+				<p class="mono">{p.pieces.length} apps, one system</p>
+			</div>
+			<ol class="pieces">
+				{
+					p.pieces.map((x, k) => (
+						<li class="piece reveal" data-tilt>
+							<span class="mono idx">{String(k + 1).padStart(2, '0')}</span>
+							<h3>{x.part}</h3>
+							<p class="mono tech">{x.tech}</p>
+							<p>{x.job}</p>
+						</li>
+					))
+				}
+			</ol>
+		</section>
+
+		<section class="section">
+			<div class="section-head">
+				<h2>Stack.</h2>
+			</div>
+			<ul class="chips big-chips reveal">
+				{p.stack.map((s) => <li>{s}</li>)}
+			</ul>
+		</section>
+
+		<a class="next" href={`/work/${next.slug}`} style={`--next:${next.tone}`} data-cursor="Next">
+			<span class="mono">Next project</span>
+			<span class="next-name">{next.name} <span class="arr" aria-hidden="true">→</span></span>
+		</a>
+	</article>
+</Base>
+
+<style>
+	.cs-head {
+		padding: clamp(2rem, 6vw, 4rem) var(--pad) 2rem;
+		display: grid;
+		gap: 1rem;
+	}
+	.back {
+		text-decoration: none;
+		width: fit-content;
+	}
+	.back span {
+		display: inline-block;
+		transition: transform 0.4s var(--ease);
+	}
+	.back:hover span {
+		transform: translateX(-0.3rem);
+	}
+	h1 {
+		font-size: clamp(3.4rem, 13vw, 12rem);
+		font-weight: 800;
+		letter-spacing: -0.06em;
+		line-height: 0.88;
+		width: fit-content;
+	}
+	.cs-art {
+		position: relative;
+		overflow: hidden;
+		margin: 0 var(--pad);
+		border-radius: 1.5rem;
+		background: var(--tone);
+		color: #fff;
+		padding: clamp(2rem, 7vw, 6rem) clamp(1.5rem, 5vw, 4rem);
+		display: grid;
+		gap: 2rem;
+		min-height: 26rem;
+		align-content: end;
+	}
+	.orb {
+		position: absolute;
+		width: 38rem;
+		aspect-ratio: 1;
+		right: -10rem;
+		top: -14rem;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 35%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%);
+		animation: float 9s ease-in-out infinite alternate;
+	}
+	@keyframes float {
+		to {
+			transform: translate(-6rem, 5rem) scale(1.15);
+		}
+	}
+	.cs-lede {
+		position: relative;
+		font-size: clamp(1.4rem, 2.8vw, 2.4rem);
+		font-weight: 600;
+		letter-spacing: -0.03em;
+		line-height: 1.2;
+		max-width: 52rem;
+	}
+	.btn.light {
+		position: relative;
+		border-color: #fff;
+		justify-self: start;
+	}
+	.btn.light::before {
+		background: #fff;
+	}
+	.btn.light:hover {
+		color: var(--tone);
+	}
+	.pieces {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+		gap: 1rem;
+	}
+	.piece {
+		--rx: 0deg;
+		--ry: 0deg;
+		border: 1px solid var(--line);
+		border-radius: 1.25rem;
+		padding: 1.75rem;
+		display: grid;
+		gap: 0.6rem;
+		align-content: start;
+		background: var(--paper-2);
+		transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+		transition:
+			transform 0.5s var(--ease),
+			background 0.4s,
+			color 0.4s;
+	}
+	.piece:hover {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.idx {
+		color: var(--tone);
+		font-size: 0.9rem;
+	}
+	.piece h3 {
+		font-size: 1.9rem;
+		letter-spacing: -0.04em;
+		line-height: 1.05;
+	}
+	.tech {
+		color: var(--muted);
+	}
+	.piece:hover .tech {
+		color: #a9a49b;
+	}
+	.big-chips li {
+		font-size: 1rem;
+		padding: 0.6rem 1.2rem;
+	}
+	.next {
+		display: grid;
+		gap: 0.5rem;
+		margin: clamp(5rem, 10vw, 8rem) var(--pad) 0;
+		padding: 2.5rem 0;
+		border-top: 1px solid var(--ink);
+		text-decoration: none;
+	}
+	.next-name {
+		font-size: clamp(3rem, 10vw, 8rem);
+		font-weight: 800;
+		letter-spacing: -0.06em;
+		line-height: 0.95;
+		transition:
+			color 0.4s,
+			letter-spacing 0.6s var(--ease);
+	}
+	.next:hover .next-name {
+		color: var(--next);
+		letter-spacing: -0.03em;
+	}
+	.next .arr {
+		display: inline-block;
+		transition: transform 0.5s var(--ease);
+	}
+	.next:hover .arr {
+		transform: translateX(1rem);
+	}
+</style>

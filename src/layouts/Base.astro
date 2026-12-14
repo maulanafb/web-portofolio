@@ -1,0 +1,94 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import { email, github, linkedin } from '../data';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+const {
+	title = 'Maulana Fatih Bilqisthi · Full-stack developer',
+	description = 'Full-stack developer from Indonesia building SaaS products end to end with Go, Laravel, Vue, Astro and Flutter.',
+} = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+	{ href: '/work', label: 'Work' },
+	{ href: '/lab', label: 'Lab' },
+	{ href: '/about', label: 'About' },
+];
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta name="theme-color" content="#f2efe8" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Geist+Mono:wght@400;500&display=swap"
+			rel="stylesheet"
+		/>
+		<ClientRouter />
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<div class="progress" aria-hidden="true"></div>
+		<div class="cursor" aria-hidden="true" transition:persist="cursor">
+			<div class="cursor-ring"><span></span></div>
+			<div class="cursor-dot"></div>
+		</div>
+
+		<header class="nav">
+			<a href="/" class="logo" aria-label="Home" data-magnetic>mfb<span>.</span></a>
+			<nav aria-label="Main">
+				{
+					links.map((l) => (
+						<a
+							href={l.href}
+							class="roll"
+							data-text={l.label}
+							aria-current={path.startsWith(l.href) ? 'page' : undefined}
+						>
+							<span>{l.label}</span>
+						</a>
+					))
+				}
+				<a href="#contact" class="nav-cta" data-magnetic><i aria-hidden="true"></i>Contact</a>
+			</nav>
+		</header>
+
+		<main id="main">
+			<slot />
+		</main>
+
+		<section id="contact" class="contact">
+			<p class="mono">Have a product in mind?</p>
+			<h2><a href={`mailto:${email}`}>Let's build it<em>.</em></a></h2>
+			<div class="contact-links">
+				<button type="button" data-copy={email} data-magnetic>
+					<span>{email}</span>
+				</button>
+				<a href={github} target="_blank" rel="noopener" data-magnetic>GitHub ↗</a>
+				<a href={linkedin} target="_blank" rel="noopener" data-magnetic>LinkedIn ↗</a>
+			</div>
+		</section>
+
+		<footer class="footer mono">
+			<span>© {new Date().getFullYear()} Maulana Fatih Bilqisthi</span>
+			<span>Local time <b data-clock>--:--</b> WIB</span>
+			<span>Built with Astro</span>
+		</footer>
+
+		<script>
+			import '../scripts/ui';
+		</script>
+	</body>
+</html>
