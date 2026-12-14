@@ -1,0 +1,109 @@
+---
+// Illustration for Masjid Enterprise, which has no live site to screenshot.
+interface Props {
+	big?: boolean;
+}
+const { big = false } = Astro.props;
+---
+
+<figure class:list={['masjid', { big }]}>
+	<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration of a mosque over an eight-point star pattern">
+		<defs>
+			<pattern id="star" width="64" height="64" patternUnits="userSpaceOnUse">
+				<g fill="none" stroke="#e7c27a" stroke-width="1" opacity=".22">
+					<rect x="16" y="16" width="32" height="32"></rect>
+					<rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"></rect>
+					<circle cx="32" cy="32" r="6"></circle>
+					<path d="M0 0L16 16M64 0L48 16M0 64L16 48M64 64L48 48"></path>
+				</g>
+			</pattern>
+			<radialGradient id="sun" cx="50%" cy="50%" r="50%">
+				<stop offset="0" stop-color="#ffe2a3"></stop>
+				<stop offset=".55" stop-color="#e7a94a"></stop>
+				<stop offset="1" stop-color="#e7a94a" stop-opacity="0"></stop>
+			</radialGradient>
+			<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+				<stop offset=".55" stop-color="#0d3b2e" stop-opacity="0"></stop>
+				<stop offset="1" stop-color="#0d3b2e"></stop>
+			</linearGradient>
+		</defs>
+		<rect width="800" height="500" fill="#0d3b2e"></rect>
+		<rect class="pattern" x="-64" y="-64" width="928" height="628" fill="url(#star)"></rect>
+		<circle class="sun" cx="400" cy="250" r="200" fill="url(#sun)"></circle>
+		<g class="mosque" fill="#06231b">
+			<!-- minarets -->
+			<path d="M196 455V214h30v241zM191 214l20-56 20 56zM190 280h42v10h-42z"></path>
+			<path d="M574 455V214h30v241zM569 214l20-56 20 56zM568 280h42v10h-42z"></path>
+			<!-- small side domes -->
+			<path d="M248 360c0-38 26-58 52-70 26 12 52 32 52 70z"></path>
+			<path d="M448 360c0-38 26-58 52-70 26 12 52 32 52 70z"></path>
+			<!-- main dome, finial and crescent -->
+			<path d="M292 340c0-92 52-138 108-170 56 32 108 78 108 170z"></path>
+			<path d="M398 170v-34h4v34z"></path>
+			<path d="M408 120a14 14 0 1 1-10-20 11 11 0 1 0 10 20z"></path>
+			<!-- hall -->
+			<path d="M240 340h320v115H240z"></path>
+		</g>
+		<g fill="#e7c27a" opacity=".85">
+			<path d="M374 455v-50a26 26 0 0 1 52 0v50z"></path>
+			<path d="M290 430v-34a14 14 0 0 1 28 0v34zM482 430v-34a14 14 0 0 1 28 0v34z"></path>
+		</g>
+		<rect width="800" height="500" fill="url(#fade)"></rect>
+		<path d="M0 455h800" stroke="#e7c27a" stroke-opacity=".4"></path>
+	</svg>
+	<figcaption class="mono">Illustration · no public site yet</figcaption>
+</figure>
+
+<style>
+	.masjid {
+		position: relative;
+		width: 100%;
+		border-radius: 0.75rem 0 0 0;
+		overflow: hidden;
+		box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5);
+	}
+	.masjid.big {
+		border-radius: 1rem;
+	}
+	.masjid.big svg {
+		aspect-ratio: 2 / 1;
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.pattern {
+		animation: pan 40s linear infinite;
+	}
+	.sun {
+		transform-origin: 400px 250px;
+		animation: breathe 6s ease-in-out infinite alternate;
+	}
+	.mosque {
+		transition: transform 0.8s var(--ease);
+		transform-origin: 400px 455px;
+	}
+	:global(.card:hover) .mosque,
+	.masjid:hover .mosque {
+		transform: scale(1.04);
+	}
+	@keyframes pan {
+		to {
+			transform: translate(64px, 64px);
+		}
+	}
+	@keyframes breathe {
+		from {
+			transform: scale(0.9);
+			opacity: 0.8;
+		}
+	}
+	figcaption {
+		position: absolute;
+		left: 1rem;
+		bottom: 0.8rem;
+		color: #e7c27a;
+		font-size: 0.68rem;
+	}
+</style>

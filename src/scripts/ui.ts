@@ -40,8 +40,78 @@ const clockFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', ho
 const updateClock = () => document.querySelectorAll('[data-clock]').forEach((el) => (el.textContent = clockFmt.format(new Date())));
 setInterval(updateClock, 1000);
 
+// --- appbar: hide while scrolling down, show on the way up ------------------
+let lastY = scrollY;
+addEventListener(
+	'scroll',
+	() => {
+		const y = scrollY;
+		document.querySelector('[data-nav]')?.classList.toggle('is-hidden', y > 160 && y > lastY);
+		lastY = y;
+	},
+	{ passive: true },
+);
+
+// the indicator remembers where it was so it slides to the new page after a navigation
+let lastInd = { x: 0, w: 0 };
+
+function bindNav() {
+	const menu = document.querySelector<HTMLElement>('.menu');
+	const ind = menu?.querySelector<HTMLElement>('.ind');
+	if (menu && ind) {
+		const links = [...menu.querySelectorAll<HTMLAnchorElement>('a')];
+		const current = links.find((a) => a.getAttribute('aria-current') === 'page');
+		const move = (a?: HTMLAnchorElement) => {
+			links.forEach((l) => l.classList.toggle('on', l === a));
+			if (!a) return menu.style.setProperty('--o', '0');
+			lastInd = { x: a.offsetLeft, w: a.offsetWidth };
+			menu.style.setProperty('--x', `${lastInd.x}px`);
+			menu.style.setProperty('--w', `${lastInd.w}px`);
+			menu.style.setProperty('--o', '1');
+		};
+		if (current && lastInd.w && !calm) {
+			ind.style.transition = 'none';
+			menu.style.setProperty('--x', `${lastInd.x}px`);
+			menu.style.setProperty('--w', `${lastInd.w}px`);
+			menu.style.setProperty('--o', '1');
+			ind.offsetWidth; // commit the old position before animating
+			ind.style.transition = '';
+		}
+		requestAnimationFrame(() => move(current));
+		links.forEach((a) => a.addEventListener('pointerenter', () => move(a)));
+		menu.addEventListener('pointerleave', () => move(current));
+	}
+
+	// mobile menu
+	const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+	const sheet = document.getElementById('sheet');
+	if (!burger || !sheet) return;
+	const label = burger.querySelector('.burger-label')!;
+	const set = (open: boolean) => {
+		const r = burger.getBoundingClientRect();
+		sheet.style.setProperty('--cx', `${r.left + r.width / 2}px`);
+		sheet.style.setProperty('--cy', `${r.top + r.height / 2}px`);
+		document.body.classList.toggle('menu-open', open);
+		burger.setAttribute('aria-expanded', String(open));
+		label.textContent = open ? 'Close' : 'Menu';
+		sheet.inert = !open;
+		if (open) sheet.querySelector('a')?.focus({ preventScroll: true });
+	};
+	burger.addEventListener('click', () => set(!document.body.classList.contains('menu-open')));
+	sheet.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+}
+
+// bound once: document survives page swaps, the burger does not
+addEventListener('keydown', (e) => {
+	if (e.key !== 'Escape' || !document.body.classList.contains('menu-open')) return;
+	const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+	burger?.click();
+	burger?.focus();
+});
+
 function bind() {
 	updateClock();
+	bindNav();
 
 	// magnetic pull toward the pointer
 	if (fine && !calm) {

@@ -1,6 +1,8 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import { products } from '../../data';
+import Showcase from '../../components/Showcase.astro';
+import { products, shot } from '../../data';
 
 export function getStaticPaths() {
 	return products.map((p, i) => ({
@@ -9,11 +11,12 @@ export function getStaticPaths() {
 	}));
 }
 const { p, i, next } = Astro.props;
-const host = p.url.replace(/^https:\/\/(www\.)?/, '');
+const host = p.url?.replace(/^https:\/\/(www\.)?/, '');
+const mob = shot(p.slug, 'mfull');
 ---
 
 <Base title={`${p.name} · Case study`} description={p.blurb}>
-	<article style={`--tone:${p.tone}`}>
+	<article style={`--tone:${p.tone};--fg:${p.fg ?? '#fff'}`}>
 		<header class="cs-head">
 			<a class="mono back" href="/work"><span aria-hidden="true">←</span> All work</a>
 			<p class="mono muted">{String(i + 1).padStart(2, '0')} / {p.kind}</p>
@@ -22,16 +25,44 @@ const host = p.url.replace(/^https:\/\/(www\.)?/, '');
 
 		<div class="cs-art" transition:name={`art-${p.slug}`}>
 			<div class="orb" aria-hidden="true"></div>
-			<p class="cs-lede">{p.blurb}</p>
-			<a class="btn light" href={p.url} target="_blank" rel="noopener" data-magnetic>
-				Visit {host} <span class="arr">→</span>
-			</a>
+			<div class="cs-top">
+				<p class="cs-lede">{p.blurb}</p>
+				<div class="cs-actions">
+					{
+						p.url && (
+							<a class="btn light" href={p.url} target="_blank" rel="noopener" data-magnetic>
+								Visit {host} <span class="arr">→</span>
+							</a>
+						)
+					}
+					{mob && <p class="mono hint">Hover the screens to scroll the real pages</p>}
+				</div>
+			</div>
+			<div class="cs-show">
+				<Showcase p={p} big />
+			</div>
 		</div>
+
+		<dl class="facts">
+			{
+				p.facts.map((f) => (
+					<div class="reveal">
+						<dt class="mono">{f.l}</dt>
+						<dd>{f.v}</dd>
+					</div>
+				))
+			}
+		</dl>
+
+		<section class="section story">
+			<h2 class="mono">The product</h2>
+			<div>{p.story.map((t) => <p class="reveal">{t}</p>)}</div>
+		</section>
 
 		<section class="section">
 			<div class="section-head">
-				<h2>What I built.</h2>
-				<p class="mono">{p.pieces.length} apps, one system</p>
+				<h2>{p.piecesTitle ?? 'What I built.'}</h2>
+				<p class="mono">{p.pieces.length} parts, one system</p>
 			</div>
 			<ol class="pieces">
 				{
@@ -47,9 +78,29 @@ const host = p.url.replace(/^https:\/\/(www\.)?/, '');
 			</ol>
 		</section>
 
+		{
+			mob && (
+				<section class="section">
+					<div class="section-head">
+						<h2>On a phone.</h2>
+						<p class="mono">Live site, captured at 390 px</p>
+					</div>
+					<ul class="phones">
+						{[0, 1, 2].map((k) => (
+							<li class="reveal" style={`--k:${k}`}>
+								<div class="vp">
+									<Image src={mob} widths={[300, 600]} sizes="(max-width: 560px) 70vw, 20rem" alt={k ? '' : `${p.name} landing page on a phone`} />
+								</div>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
 		<section class="section">
 			<div class="section-head">
-				<h2>Stack.</h2>
+				<h2>{p.url ? 'Stack.' : 'Tags.'}</h2>
 			</div>
 			<ul class="chips big-chips reveal">
 				{p.stack.map((s) => <li>{s}</li>)}
@@ -92,13 +143,12 @@ const host = p.url.replace(/^https:\/\/(www\.)?/, '');
 		overflow: hidden;
 		margin: 0 var(--pad);
 		border-radius: 1.5rem;
-		background: var(--tone);
-		color: #fff;
-		padding: clamp(2rem, 7vw, 6rem) clamp(1.5rem, 5vw, 4rem);
+		background-color: var(--tone);
+		background-image: radial-gradient(circle at 10% 120%, rgb(0 0 0 / 0.3), transparent 55%);
+		color: var(--fg);
+		padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4rem) 0;
 		display: grid;
-		gap: 2rem;
-		min-height: 26rem;
-		align-content: end;
+		gap: clamp(2rem, 5vw, 3.5rem);
 	}
 	.orb {
 		position: absolute;
@@ -107,33 +157,147 @@ const host = p.url.replace(/^https:\/\/(www\.)?/, '');
 		right: -10rem;
 		top: -14rem;
 		border-radius: 50%;
-		background: radial-gradient(circle at 35% 35%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%);
+		background: radial-gradient(circle at 35% 35%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 60%);
 		animation: float 9s ease-in-out infinite alternate;
+		pointer-events: none;
 	}
 	@keyframes float {
 		to {
 			transform: translate(-6rem, 5rem) scale(1.15);
 		}
 	}
-	.cs-lede {
+	.cs-top {
 		position: relative;
-		font-size: clamp(1.4rem, 2.8vw, 2.4rem);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 2rem;
+		align-items: end;
+	}
+	.cs-lede {
+		font-size: clamp(1.3rem, 2.6vw, 2.2rem);
 		font-weight: 600;
 		letter-spacing: -0.03em;
 		line-height: 1.2;
-		max-width: 52rem;
+		max-width: 50rem;
+	}
+	.cs-actions {
+		display: grid;
+		gap: 0.75rem;
+		justify-items: start;
+	}
+	.hint {
+		font-size: 0.68rem;
+		opacity: 0.75;
 	}
 	.btn.light {
-		position: relative;
-		border-color: #fff;
-		justify-self: start;
+		border-color: var(--fg);
 	}
 	.btn.light::before {
-		background: #fff;
+		background: var(--fg);
 	}
 	.btn.light:hover {
 		color: var(--tone);
 	}
+	.cs-show {
+		position: relative;
+		width: min(100%, 72rem);
+		justify-self: center;
+	}
+	.cs-show :global(.browser) {
+		border-radius: 1rem 1rem 0 0;
+		transform: none;
+	}
+	.cs-show :global(.phone) {
+		width: 19%;
+		right: -1%;
+		bottom: 6%;
+		transform: rotate(3deg);
+	}
+	.cs-show :global(.masjid) {
+		border-radius: 1rem 1rem 0 0;
+	}
+
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin: clamp(3rem, 7vw, 5rem) var(--pad) 0;
+		border-top: 1px solid var(--ink);
+	}
+	.facts div {
+		display: flex;
+		flex-direction: column-reverse;
+		gap: 0.4rem;
+		padding: 1.5rem 1.5rem 0 0;
+	}
+	.facts div + div {
+		padding-left: 1.5rem;
+		border-left: 1px solid var(--line);
+	}
+	.facts dd {
+		font-size: clamp(2.2rem, 5vw, 4.2rem);
+		font-weight: 800;
+		letter-spacing: -0.05em;
+		line-height: 1;
+	}
+	.facts dt {
+		color: var(--muted);
+	}
+	.story {
+		display: grid;
+		grid-template-columns: 14rem minmax(0, 1fr);
+		gap: 2rem;
+	}
+	.story h2 {
+		color: var(--muted);
+		font-weight: 500;
+	}
+	.story div {
+		display: grid;
+		gap: 1.5rem;
+		max-width: 52rem;
+	}
+	.story p {
+		font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+		letter-spacing: -0.02em;
+		line-height: 1.35;
+	}
+	.story p:first-child::first-letter {
+		color: var(--tone);
+		font-weight: 800;
+	}
+
+	.phones {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(1rem, 3vw, 2.5rem);
+		padding: 2rem clamp(0rem, 4vw, 4rem);
+		border-radius: 1.5rem;
+		background: var(--paper-2);
+	}
+	.phones li {
+		padding: 0.45rem;
+		border-radius: 2rem;
+		background: #111;
+		box-shadow: 0 30px 50px -25px rgb(0 0 0 / 0.55);
+	}
+	.phones li:nth-child(2) {
+		translate: 0 2.5rem;
+	}
+	.phones .vp {
+		aspect-ratio: 9 / 19;
+		border-radius: 1.6rem;
+	}
+	/* each phone drifts through the page on its own clock */
+	.phones .vp :global(img) {
+		animation: peek 16s ease-in-out infinite alternate;
+		animation-delay: calc(var(--k) * -5.3s);
+	}
+	@keyframes peek {
+		to {
+			transform: translateY(calc(-100% + 100cqh));
+		}
+	}
+
 	.pieces {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
@@ -160,7 +324,7 @@ const host = p.url.replace(/^https:\/\/(www\.)?/, '');
 		color: var(--paper);
 	}
 	.idx {
-		color: var(--tone);
+		color: color-mix(in srgb, var(--tone) 80%, var(--ink));
 		font-size: 0.9rem;
 	}
 	.piece h3 {
@@ -205,5 +369,34 @@ const host = p.url.replace(/^https:\/\/(www\.)?/, '');
 	}
 	.next:hover .arr {
 		transform: translateX(1rem);
+	}
+	@media (max-width: 900px) {
+		.cs-top,
+		.story {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.facts {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.facts div + div {
+			padding-left: 0;
+			border-left: 0;
+			border-top: 1px solid var(--line);
+		}
+		.facts div {
+			padding-bottom: 1.25rem;
+		}
+		.cs-show :global(.phone) {
+			width: 26%;
+		}
+		.phones {
+			grid-template-columns: repeat(3, 70%);
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			padding: 1.5rem 1rem 3.5rem;
+		}
+		.phones li {
+			scroll-snap-align: center;
+		}
 	}
 </style>

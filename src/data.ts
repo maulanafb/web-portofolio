@@ -2,16 +2,26 @@ export const email = 'gagas112212@gmail.com';
 export const github = 'https://github.com/maulanafb';
 export const linkedin = 'https://www.linkedin.com/in/maulana-fatih-b52390195/';
 
+import type { ImageMetadata } from 'astro';
+
 export type Product = {
 	slug: string;
 	name: string;
-	url: string;
+	url?: string;
 	kind: string;
 	blurb: string;
 	stack: string[];
 	tone: string;
+	fg?: string; // text colour on the tone panel, defaults to white
+	facts: { v: string; l: string }[];
+	story: string[];
+	piecesTitle?: string;
 	pieces: { part: string; tech: string; job: string }[];
 };
+
+// real screenshots of each live landing page: <slug>-full.jpg (desktop, full page) and <slug>-mfull.jpg (phone)
+const shots = import.meta.glob<{ default: ImageMetadata }>('./assets/shots/*.jpg', { eager: true });
+export const shot = (slug: string, kind: 'full' | 'mfull') => shots[`./assets/shots/${slug}-${kind}.jpg`]?.default;
 
 export const products: Product[] = [
 	{
@@ -22,7 +32,16 @@ export const products: Product[] = [
 		blurb:
 			'Runs a laundry business from one place: orders, outlets, staff, customer balances, invoices and a tracking link for every customer. Includes an AI customer-service bot that answers from the product docs.',
 		stack: ['Go Fiber', 'Flutter', 'Vue', 'Laravel Filament', 'MySQL', 'Redis'],
-		tone: '#ff5b2e',
+		tone: '#1f6bff',
+		facts: [
+			{ v: '2,000+', l: 'laundries use it' },
+			{ v: '5.0', l: 'from 67 Google Play reviews' },
+			{ v: 'Rp25k', l: 'a month, every feature' },
+		],
+		story: [
+			'Laundry owners run the whole counter from one phone. Clothes come in and get an order number and a finish time on the spot, the receipt lands in the customer’s WhatsApp, and the day’s takings are counted before the shutters come down.',
+			'Underneath is one Go API shared by the Flutter app, the Vue web app and a Laravel admin. Thermal printing at 58 and 80 mm, several outlets per owner and an AI assistant that answers from the product docs all sit on the same system.',
+		],
 		pieces: [
 			{ part: 'API', tech: 'Go Fiber · MySQL · Redis', job: 'One API behind the phone and web apps: orders, outlets, balances, packages and billing.' },
 			{ part: 'Mobile app', tech: 'Flutter · BLoC', job: 'Day-to-day operations for owners and staff, right at the counter.' },
@@ -40,7 +59,16 @@ export const products: Product[] = [
 		blurb:
 			'Point of sale and back office for rental shops in Indonesia. One Go API serves a Vue web app for owners and cashiers, the same app in Flutter, and a Filament panel for internal ops.',
 		stack: ['Go', 'Laravel 12', 'Filament 4', 'Vue 3', 'Flutter', 'Astro'],
-		tone: '#1f6f50',
+		tone: '#0f5c5e',
+		facts: [
+			{ v: 'Rp35k', l: 'a month per shop' },
+			{ v: '14 days', l: 'free trial, no card' },
+			{ v: 'Per plate', l: 'schedule for every vehicle' },
+		],
+		story: [
+			'Built for car and motorbike rental shops. Every vehicle has its own schedule by licence plate, so the same Avanza can’t be promised to two renters. Handover photos, deposits and late fees by the hour are recorded on the rental itself.',
+			'When the shop closes, its booking page stays open. Owners and cashiers use the Vue web app or the Flutter app, both on one Go API, while a Filament panel runs internal operations.',
+		],
 		pieces: [
 			{ part: 'API', tech: 'Go · MySQL', job: 'Business logic for rentals, cashiers and owners. Schema is owned by the admin, so the API ships no migrations.' },
 			{ part: 'Admin', tech: 'Laravel 12 · Filament 4', job: 'Internal panel and the single owner of migrations and seeders.' },
@@ -57,7 +85,17 @@ export const products: Product[] = [
 		blurb:
 			'Study platform for the Indonesian civil-service exam, built on the official Kemenpan-RB syllabus. TWK, TIU and TKP drills, timed CAT tryouts and up-to-date material.',
 		stack: ['Go Gin', 'Vue', 'Flutter', 'Laravel', 'Astro'],
-		tone: '#2f4bff',
+		tone: '#f2b01e',
+		fg: '#121110',
+		facts: [
+			{ v: '5,000+', l: 'learners' },
+			{ v: 'CAT', l: 'timed tryouts, like the real test' },
+			{ v: '3 tests', l: 'TWK, TIU and TKP drills' },
+		],
+		story: [
+			'A study platform for the Indonesian civil-service exam. Questions follow the official Kemenpan-RB syllabus, tryouts run on a timer like the real CAT test, and every explanation says why the other answers are wrong.',
+			'Scores are split by section, so learners can see whether TIU or TKP needs the work, and their progress is kept over time. A Go Gin API with Prometheus metrics serves the Vue web app and the Android app.',
+		],
 		pieces: [
 			{ part: 'API', tech: 'Go Gin · Prometheus', job: 'Questions, tryouts and scoring, with metrics exported for monitoring.' },
 			{ part: 'Student web app', tech: 'Vue', job: 'Drills, CAT-style timed tryouts and study material at app.cpnspro.id.' },
@@ -75,11 +113,45 @@ export const products: Product[] = [
 			'Management app for boarding-house owners. Occupancy and payments on one screen, automatic rent reminders for late tenants, and Excel or PDF reports in one click.',
 		stack: ['Go Fiber', 'Laravel', 'Flutter', 'React'],
 		tone: '#c2185b',
+		facts: [
+			{ v: 'Rp39k', l: 'a month, unlimited rooms' },
+			{ v: '1 tap', l: 'WhatsApp rent reminder' },
+			{ v: '14 days', l: 'free trial' },
+		],
+		story: [
+			'Two sides in one product. Owners watch occupancy and payments on a live dashboard, nudge a late tenant on WhatsApp with one tap, and export reports to Excel or PDF, across as many properties as they run.',
+			'Tenants get a marketplace: search boarding houses by city or campus, compare price and facilities, then chat the owner directly. Go Fiber API with Sentry, a Flutter app, a Laravel admin and a React front end.',
+		],
 		pieces: [
 			{ part: 'API', tech: 'Go Fiber · Sentry', job: 'Rooms, tenants, payments and reminder scheduling, with error tracking.' },
 			{ part: 'Mobile app', tech: 'Flutter', job: 'Owners see occupancy and incoming payments at a glance.' },
 			{ part: 'Admin', tech: 'Laravel', job: 'Internal management panel.' },
 			{ part: 'Landing', tech: 'React', job: 'Marketing site at kosflow.id.' },
+		],
+	},
+	{
+		slug: 'masjid-enterprise',
+		name: 'Masjid Enterprise',
+		kind: 'Incubator venture · IBT UNTAN',
+		blurb:
+			'Helps mosques run like well-managed institutions, through research, training, consulting and networking. A tenant of IBT, the technology business incubator of Universitas Tanjungpura, in the digital track.',
+		stack: ['Incubator', 'Digital track', 'Mosque management', 'Education'],
+		tone: '#0d3b2e',
+		facts: [
+			{ v: 'IBT', l: 'Universitas Tanjungpura incubator' },
+			{ v: 'Digital', l: 'incubation track' },
+			{ v: '4', l: 'service lines' },
+		],
+		story: [
+			'Many mosques are run by volunteers with no real system for money, programs or members. Masjid Enterprise works on that gap: education and literacy about running a mosque, delivered as research, training, consulting and a network between mosques.',
+			'I am on the team, listed by the incubator under the digital track.',
+		],
+		piecesTitle: 'What it does.',
+		pieces: [
+			{ part: 'Research', tech: 'Field work', job: 'Looks at how mosques are run today and what works.' },
+			{ part: 'Training', tech: 'Programs', job: 'Teaches mosque managers how to run the institution.' },
+			{ part: 'Consulting', tech: 'Hands-on', job: 'Works with a mosque’s own team on its problems.' },
+			{ part: 'Networking', tech: 'Community', job: 'Connects mosques so they learn from each other.' },
 		],
 	},
 ];
@@ -123,6 +195,7 @@ export const experience = [
 		when: 'Incubator',
 		role: 'Team, digital track',
 		org: 'Masjid Enterprise · IBT UNTAN tenant',
+		href: '/work/masjid-enterprise',
 		text: 'A venture that teaches mosques how to run well, through research, training, consulting and networking. Incubated at the technology business incubator of Universitas Tanjungpura.',
 	},
 	{

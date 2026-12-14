@@ -45,7 +45,14 @@ import { experience, journey, stack } from '../data';
 							<h3>{x.role}</h3>
 							<p class="mono muted">{x.org}</p>
 						</div>
-						<p class="xp-text">{x.text}</p>
+						<p class="xp-text">
+							{x.text}
+							{x.href && (
+								<a class="link" href={x.href}>
+									See the project →
+								</a>
+							)}
+						</p>
 					</li>
 				))
 			}

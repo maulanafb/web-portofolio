@@ -1,0 +1,46 @@
+---
+// Real screenshots in a browser frame plus a phone. Hovering scrolls the page inside the frame.
+import { Image } from 'astro:assets';
+import { shot, type Product } from '../data';
+import MasjidArt from './MasjidArt.astro';
+
+interface Props {
+	p: Product;
+	big?: boolean;
+}
+const { p, big = false } = Astro.props;
+const desk = shot(p.slug, 'full');
+const mob = shot(p.slug, 'mfull');
+const host = p.url?.replace(/^https:\/\/(www\.)?/, '');
+---
+
+{
+	desk && mob ? (
+		<div class:list={['show', { big }]}>
+			<div class="browser">
+				<div class="bar">
+					<i />
+					<i />
+					<i />
+					<span>{host}</span>
+				</div>
+				<div class="vp">
+					<Image
+						src={desk}
+						widths={[720, 1080, 1440, 2160]}
+						sizes={big ? '(max-width: 900px) 92vw, 80vw' : '(max-width: 900px) 90vw, 50vw'}
+						alt={`${p.name} landing page`}
+						loading={big ? 'eager' : 'lazy'}
+					/>
+				</div>
+			</div>
+			<div class="phone">
+				<div class="vp">
+					<Image src={mob} widths={[260, 520, 780]} sizes={big ? '16rem' : '10rem'} alt={`${p.name} on a phone`} />
+				</div>
+			</div>
+		</div>
+	) : (
+		<MasjidArt big={big} />
+	)
+}

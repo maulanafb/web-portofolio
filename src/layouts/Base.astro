@@ -46,24 +46,45 @@ const links = [
 			<div class="cursor-dot"></div>
 		</div>
 
-		<header class="nav">
-			<a href="/" class="logo" aria-label="Home" data-magnetic>mfb<span>.</span></a>
-			<nav aria-label="Main">
+		<header class="nav" data-nav transition:name="appbar">
+			<a href="/" class="pill logo" aria-label="Maulana Fatih Bilqisthi, home" data-magnetic>
+				<span class="mark" aria-hidden="true">m</span><span class="logo-text">Maulana<b>.</b></span>
+			</a>
+			<nav aria-label="Main" class="pill menu">
+				<span class="ind" aria-hidden="true"></span>
 				{
 					links.map((l) => (
-						<a
-							href={l.href}
-							class="roll"
-							data-text={l.label}
-							aria-current={path.startsWith(l.href) ? 'page' : undefined}
-						>
-							<span>{l.label}</span>
+						<a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>
+							{l.label}
 						</a>
 					))
 				}
-				<a href="#contact" class="nav-cta" data-magnetic><i aria-hidden="true"></i>Contact</a>
 			</nav>
+			<div class="nav-end">
+				<span class="pill clock mono" aria-label="Local time in Indonesia"><i aria-hidden="true"></i><b data-clock>--:--</b> WIB</span>
+				<a href="#contact" class="pill nav-cta" data-magnetic>Let's talk <span aria-hidden="true">↗</span></a>
+				<button type="button" class="pill burger" aria-expanded="false" aria-controls="sheet" data-burger>
+					<span class="burger-lines" aria-hidden="true"><i></i><i></i></span><span class="burger-label">Menu</span>
+				</button>
+			</div>
 		</header>
+
+		<div id="sheet" class="sheet" inert>
+			<nav aria-label="Mobile">
+				{
+					[{ href: '/', label: 'Home' }, ...links, { href: '#contact', label: 'Contact' }].map((l, k) => (
+						<a href={l.href} style={`--k:${k}`} aria-current={(l.href === '/' ? path === '/' : path.startsWith(l.href)) ? 'page' : undefined}>
+							<span class="mono">{String(k + 1).padStart(2, '0')}</span>
+							{l.label}
+						</a>
+					))
+				}
+			</nav>
+			<div class="sheet-foot mono">
+				<a href={`mailto:${email}`}>{email}</a>
+				<span><a href={github} target="_blank" rel="noopener">GitHub ↗</a> · <a href={linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></span>
+			</div>
+		</div>
 
 		<main id="main">
 			<slot />
