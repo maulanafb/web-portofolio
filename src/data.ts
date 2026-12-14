@@ -106,14 +106,36 @@ export const experiments = [
 ];
 
 export const stack = [
-	{ group: 'Backend', items: ['Go (Fiber, Gin)', 'Spring Boot', 'NestJS', 'Laravel', 'ASP.NET'] },
+	{ group: 'Backend', items: ['Go (Fiber, Gin)', 'PHP & Laravel', 'Spring Boot', 'NestJS', 'ASP.NET'] },
 	{ group: 'Web', items: ['Vue 3', 'Next.js', 'React', 'Astro', 'Tailwind'] },
 	{ group: 'Mobile', items: ['Flutter', 'BLoC', 'Dart'] },
 	{ group: 'Data & ops', items: ['MySQL', 'PostgreSQL', 'Redis', 'MongoDB', 'Docker'] },
 ];
 
+export const experience = [
+	{
+		when: '2020 — Dec 2026',
+		role: 'Freelance full-stack developer',
+		org: 'Digital agency',
+		text: 'Six years of client work. Mostly PHP and Laravel for government websites and information systems, plus many projects for companies.',
+	},
+	{
+		when: 'Incubator',
+		role: 'Team, digital track',
+		org: 'Masjid Enterprise · IBT UNTAN tenant',
+		text: 'A venture that teaches mosques how to run well, through research, training, consulting and networking. Incubated at the technology business incubator of Universitas Tanjungpura.',
+	},
+	{
+		when: 'Now',
+		role: 'Product builder',
+		org: 'KelolaLaundry · JuraganRental · CPNSPro · KosFlow',
+		text: 'Four SaaS products in production, each with a Go API, a Laravel admin, a web app, a Flutter app and a landing page.',
+	},
+];
+
 export const journey = [
-	{ when: '2023', title: 'Started shipping in public', text: 'Landing pages, dashboards and to-do apps in Next.js 14, then a NestJS backend to go with them.' },
+	{ when: '2020', title: 'First paid work, through an agency', text: 'Started freelancing for a digital agency. PHP first: government websites and information systems, then a steady run of client projects.' },
+	{ when: '2023', title: 'Started building in public', text: 'Alongside client work: landing pages, dashboards and to-do apps in Next.js 14, then a NestJS backend to go with them.' },
 	{ when: '2024', title: 'Went deep on backends', text: 'Go, Laravel and ASP.NET APIs: crowdfunding, banking, e-wallet, Midtrans payments. Filament admin panels for asset and IT-support teams.' },
 	{ when: '2025', title: 'Java and bigger systems', text: 'Spring Boot services, a village administration backend and a Go forum. The groundwork for running products, not demos.' },
 	{ when: 'Now', title: 'Building SaaS end to end', text: 'Four live products. Each one has a Go API, a Laravel admin, a web app, a Flutter app and a landing page, all built by me.' },

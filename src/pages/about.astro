@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { journey, stack } from '../data';
+import { experience, journey, stack } from '../data';
 ---
 
 <Base title="About · Maulana Fatih Bilqisthi" description="Full-stack developer from Indonesia. Journey and toolbox.">
@@ -16,15 +16,40 @@ import { journey, stack } from '../data';
 		</p>
 		<div class="reveal">
 			<p>
+				I started in 2020 as a freelancer for a digital agency, mostly writing PHP for government websites and
+				information systems, and stayed for six years and many projects.
+			</p>
+			<p>
 				Most of my work today is SaaS for small businesses: laundries, rental shops, boarding-house owners and people
 				studying for the civil-service exam. Each product runs on a Go API with a Laravel admin, a Vue web app, a
 				Flutter app and a fast landing page.
 			</p>
 			<p>
-				Before that I spent a lot of time in public repos, learning a stack properly before taking it to production.
+				Along the way I kept public repos for learning a stack properly before taking it to production.
 				Ninety-nine of them are still on GitHub.
 			</p>
 		</div>
+	</section>
+
+	<section class="section">
+		<div class="section-head">
+			<h2>Experience.</h2>
+			<p class="mono">Where the hours went since 2020.</p>
+		</div>
+		<ol class="xp">
+			{
+				experience.map((x) => (
+					<li class="reveal">
+						<p class="mono xp-when">{x.when}</p>
+						<div>
+							<h3>{x.role}</h3>
+							<p class="mono muted">{x.org}</p>
+						</div>
+						<p class="xp-text">{x.text}</p>
+					</li>
+				))
+			}
+		</ol>
 	</section>
 
 	<section class="section">
@@ -99,6 +124,33 @@ import { journey, stack } from '../data';
 		gap: 1rem;
 		color: #3d3a35;
 	}
+	.xp {
+		border-top: 1px solid var(--ink);
+	}
+	.xp li {
+		display: grid;
+		grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) minmax(0, 1.3fr);
+		gap: 1rem 2rem;
+		padding: 1.75rem 0;
+		border-bottom: 1px solid var(--line);
+		transition: padding 0.45s var(--ease);
+	}
+	.xp li:hover {
+		padding-left: 1rem;
+	}
+	.xp-when {
+		color: var(--accent);
+		padding-top: 0.45rem;
+	}
+	.xp h3 {
+		font-size: 1.6rem;
+		letter-spacing: -0.035em;
+		line-height: 1.1;
+		margin-bottom: 0.35rem;
+	}
+	.xp-text {
+		color: #3d3a35;
+	}
 	.stack {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
@@ -165,6 +217,10 @@ import { journey, stack } from '../data';
 		max-width: 44rem;
 	}
 	@media (max-width: 900px) {
+		.xp li {
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
 		.intro {
 			grid-template-columns: 1fr;
 		}
