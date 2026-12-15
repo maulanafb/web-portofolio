@@ -1,0 +1,247 @@
+---
+import Base from '../layouts/Base.astro';
+import { experience, journey, stack } from '../data';
+---
+
+<Base title="About · Maulana Fatih Bilqisthi" description="Full-stack developer from Indonesia. Journey and toolbox.">
+	<header class="page-head">
+		<p class="mono muted">About</p>
+		<h1 class="page-title">One person,<br /><span class="outline">whole</span> stack<span class="stop">.</span></h1>
+	</header>
+
+	<section class="section intro">
+		<p class="lede reveal">
+			I'm Maulana, a full-stack developer from Indonesia. I like owning a product from the database to the button
+			a customer taps, so nothing gets lost between the design and the build.
+		</p>
+		<div class="reveal">
+			<p>
+				I started in 2020 as a freelancer for a digital agency, mostly writing PHP for government websites and
+				information systems, and stayed for six years and many projects.
+			</p>
+			<p>
+				Most of my work today is SaaS for small businesses: laundries, rental shops, boarding-house owners and people
+				studying for the civil-service exam. Each product runs on a Go API with a Laravel admin, a Vue web app, a
+				Flutter app and a fast landing page.
+			</p>
+			<p>
+				Along the way I kept public repos for learning a stack properly before taking it to production.
+				Ninety-nine of them are still on GitHub.
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="section-head">
+			<h2>Experience.</h2>
+			<p class="mono">Where the hours went since 2020.</p>
+		</div>
+		<ol class="xp">
+			{
+				experience.map((x) => (
+					<li class="reveal">
+						<p class="mono xp-when">{x.when}</p>
+						<div>
+							<h3>{x.role}</h3>
+							<p class="mono muted">{x.org}</p>
+						</div>
+						<p class="xp-text">
+							{x.text}
+							{x.href && (
+								<a class="link" href={x.href}>
+									See the project →
+								</a>
+							)}
+						</p>
+					</li>
+				))
+			}
+		</ol>
+	</section>
+
+	<section class="section">
+		<div class="section-head">
+			<h2>Toolbox.</h2>
+			<p class="mono">What I reach for, grouped by where it runs.</p>
+		</div>
+		<div class="stack">
+			{
+				stack.map((s) => (
+					<div class="stack-col reveal">
+						<h3 class="mono">{s.group}</h3>
+						<ul>
+							{s.items.map((it) => (
+								<li>{it}</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="section-head">
+			<h2>Journey.</h2>
+			<p class="mono">From weekend repos to products people pay for.</p>
+		</div>
+		<ol class="journey">
+			{
+				journey.map((j) => (
+					<li class="reveal">
+						<span class="when">{j.when}</span>
+						<div>
+							<h3>{j.title}</h3>
+							<p>{j.text}</p>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</section>
+</Base>
+
+<style>
+	.stop {
+		color: var(--accent);
+	}
+	.outline {
+		color: transparent;
+		-webkit-text-stroke: 2px var(--ink);
+		transition: color 0.5s;
+	}
+	.outline:hover {
+		color: var(--accent);
+		-webkit-text-stroke-color: var(--accent);
+	}
+	.intro {
+		display: grid;
+		grid-template-columns: 1.3fr 1fr;
+		gap: 3rem;
+		align-items: start;
+	}
+	.intro .lede {
+		font-size: clamp(1.6rem, 3vw, 2.5rem);
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1.2;
+	}
+	.intro div {
+		display: grid;
+		gap: 1rem;
+		color: #3d3a35;
+	}
+	.xp {
+		border-top: 1px solid var(--ink);
+	}
+	.xp li {
+		display: grid;
+		grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) minmax(0, 1.3fr);
+		gap: 1rem 2rem;
+		padding: 1.75rem 0;
+		border-bottom: 1px solid var(--line);
+		transition: padding 0.45s var(--ease);
+	}
+	.xp li:hover {
+		padding-left: 1rem;
+	}
+	.xp-when {
+		color: var(--accent);
+		padding-top: 0.45rem;
+	}
+	.xp h3 {
+		font-size: 1.6rem;
+		letter-spacing: -0.035em;
+		line-height: 1.1;
+		margin-bottom: 0.35rem;
+	}
+	.xp-text {
+		color: #3d3a35;
+	}
+	.stack {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1px;
+		background: var(--line);
+		border: 1px solid var(--line);
+		border-radius: 1.25rem;
+		overflow: hidden;
+	}
+	.stack-col {
+		background: var(--paper);
+		padding: 1.75rem;
+		transition: background 0.4s;
+	}
+	.stack-col:hover {
+		background: var(--paper-2);
+	}
+	.stack-col h3 {
+		color: var(--accent);
+		margin-bottom: 1rem;
+	}
+	.stack-col li {
+		font-size: 1.35rem;
+		font-weight: 600;
+		letter-spacing: -0.03em;
+		line-height: 1.6;
+		width: fit-content;
+		transition:
+			transform 0.4s var(--ease),
+			color 0.3s;
+	}
+	.stack-col li:hover {
+		transform: translateX(0.5rem);
+		color: var(--accent);
+	}
+	.journey li {
+		display: grid;
+		grid-template-columns: minmax(6rem, 14rem) 1fr;
+		gap: 2rem;
+		padding: 2rem 0;
+		border-top: 1px solid var(--line);
+	}
+	.when {
+		font-size: clamp(2.2rem, 5vw, 4rem);
+		font-weight: 800;
+		letter-spacing: -0.05em;
+		line-height: 1;
+		color: transparent;
+		-webkit-text-stroke: 1.5px var(--ink);
+		transition: color 0.4s;
+	}
+	.journey li:hover .when,
+	.journey li:last-child .when {
+		color: var(--accent);
+		-webkit-text-stroke-color: var(--accent);
+	}
+	.journey h3 {
+		font-size: 1.5rem;
+		letter-spacing: -0.03em;
+		margin-bottom: 0.4rem;
+	}
+	.journey p {
+		color: #3d3a35;
+		max-width: 44rem;
+	}
+	@media (max-width: 900px) {
+		.xp li {
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
+		.intro {
+			grid-template-columns: 1fr;
+		}
+		.stack {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.journey li {
+			grid-template-columns: 1fr;
+			gap: 0.75rem;
+		}
+	}
+	@media (max-width: 560px) {
+		.stack {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

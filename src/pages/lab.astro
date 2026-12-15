@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import { experiments, github } from '../data';
+
+const tags = ['all', ...new Set(experiments.map((e) => e.tag))];
+---
+
+<Base title="Lab · Maulana Fatih Bilqisthi" description="Experiments, practice projects and open-source repos.">
+	<header class="page-head">
+		<p class="mono muted">Lab · {experiments.length} picks from 99 repos</p>
+		<h1 class="page-title">Lab<span class="stop">.</span></h1>
+		<p>Practice projects and experiments where I learned each stack before taking it to production.</p>
+	</header>
+
+	<section class="section">
+		<div class="filters" role="group" aria-label="Filter by stack">
+			{
+				tags.map((t, k) => (
+					<button type="button" data-filter={t} aria-pressed={k === 0 ? 'true' : 'false'}>
+						{t === 'all' ? 'All' : t}
+						<sup>{t === 'all' ? experiments.length : experiments.filter((e) => e.tag === t).length}</sup>
+					</button>
+				))
+			}
+		</div>
+		<ul class="rows">
+			{
+				experiments.map((e) => (
+					<li data-tag={e.tag}>
+						<a href={e.url} target="_blank" rel="noopener" data-cursor="Visit">
+							<span class="mono muted">{e.year}</span>
+							<span class="row-name">{e.name}</span>
+							<span class="row-note">{e.note}</span>
+							<span class="mono row-stack">{e.stack}</span>
+							<span class="arrow" aria-hidden="true">↗</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+		<p class="all"><a class="btn" href={github} target="_blank" rel="noopener" data-magnetic>All repos on GitHub <span class="arr">→</span></a></p>
+	</section>
+</Base>
+
+<style>
+	.stop {
+		color: var(--accent);
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 2rem;
+	}
+	.filters button {
+		border: 1px solid var(--line);
+		border-radius: 99px;
+		padding: 0.5rem 1.1rem;
+		font-weight: 600;
+		transition:
+			background 0.3s,
+			color 0.3s,
+			border-color 0.3s,
+			transform 0.3s var(--ease);
+	}
+	.filters button:hover {
+		border-color: var(--ink);
+	}
+	.filters button:active {
+		transform: scale(0.94);
+	}
+	.filters button[aria-pressed='true'] {
+		background: var(--ink);
+		color: var(--paper);
+		border-color: var(--ink);
+	}
+	sup {
+		font-family: var(--mono);
+		font-size: 0.65rem;
+		margin-left: 0.2rem;
+		color: var(--accent);
+	}
+	.all {
+		margin-top: 2.5rem;
+	}
+</style>

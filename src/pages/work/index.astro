@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { products } from '../../data';
+---
+
+<Base title="Work · Maulana Fatih Bilqisthi" description="Four SaaS products in production, built end to end, and an incubator venture.">
+	<header class="page-head">
+		<p class="mono muted">Work · {products.length} projects</p>
+		<h1 class="page-title">Products<br />people pay for<span class="stop">.</span></h1>
+		<p>Four SaaS products, each a full system: a Go API, a Laravel admin, a web app, a Flutter app and a landing page. Plus Masjid Enterprise, from the IBT UNTAN incubator. Hover a card to scroll the live page.</p>
+	</header>
+	<section class="section">
+		<ol class="work">
+			{products.map((p, i) => <ProductCard p={p} i={i} />)}
+		</ol>
+	</section>
+</Base>
+
+<style>
+	.stop {
+		color: var(--accent);
+	}
+</style>
